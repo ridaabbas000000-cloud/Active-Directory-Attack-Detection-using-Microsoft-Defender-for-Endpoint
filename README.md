@@ -13,10 +13,13 @@ This project simulates common Active Directory (AD) credential and post-exploita
 
 ---
 
-## Lab Architecture
+
+ ## Lab Architecture
 * **Cloud Environment:** Isolated AWS VPC Lab (`CORP.LOCAL` domain)
 * **Endpoints / Attack Host:** `172.31.3.183`
-* **Telemetry & Detection:** Microsoft Defender for Endpoint (MDE), Windows Security Event Logs, and Advanced Hunting (KQL)
+* **Domain Accounts:** `jsmith`, `bwilliams`, `ajohnson`
+* **Telemetry & Detection:** Microsoft Defender for Endpoint (MDE), Windows Security Event Logs, and KQL-based Advanced Hunting & detection rules
+
 
 ---
 
@@ -62,11 +65,11 @@ This project simulates common Active Directory (AD) credential and post-exploita
   
 ### Investigation Findings
 1. **Initial Access via Credential Attacks (`172.31.3.183`):**
-   * Host `172.31.3.183` initiated a **Password Spraying** (`T1110.003`) campaign across domain users before focusing a **Brute Force** (`T1110`) attack against the `jsmith` account, eventually resulting in a valid logon.
-2. *After password spraying from the same source IP, a **Kerberos service ticket request** was detected via a **network signature**. Inspecting the contents identified the **SQL Server service (`MSSQLSvc`)** associated with the requested service.
+   * Host `172.31.3.183` initiated a **Password Spraying** (`T1110.003`) campaign across domain users before focusing a **Brute Force** (`T1110`) attack against the `jsmith` account, eventually resulting in a valid logon at `04:42`.
+2. *After password spraying from the same source IP, a **Kerberos service ticket request** was detected via a **network signature**. Inspecting the contents identified the **SQL Server service (`MSSQLSvc`)** associated with the requested service at `5:03`.
    * Because the same IP that carried out password spraying also made the service ticket request for the SQL service account—even for a single service account—this indicates **Kerberoasting** (`T1558.003`) activity following password spraying.
 3. **Suspicious PowerShell Execution :**
-   * Post-compromise **PowerShell** activity was observed originating from a secondary source IP
+   * Post-compromise **PowerShell** activity was observed originating from a secondary source IP at `5:02`
 
 ### Indicators of Compromise (IOCs)
 * **Source Attacker IP:** `172.31.3.183`
@@ -87,10 +90,9 @@ This project simulates common Active Directory (AD) credential and post-exploita
 
 ## Repository Structure
 
-```text
-├── incident_report.pdf   # Triage findings, verdict, IOCs, and remediation notes
-├── kql_queries.kql       # Custom KQL detection & hunting queries
-└── README.md             # Project overview, workflow, and screenshots
+* [IncidentReport.pdf](IncidentReport.pdf) — Triage findings, verdict, IOCs, and remediation notes
+* [KQL Queries.pdf](KQL%20Queries.pdf) — Custom KQL hunting queries, objectives, and investigation findings
+* [README.md](README.md) — Project overview, workflow, detection rules, and summary
 
 ## 👤 Author
 
