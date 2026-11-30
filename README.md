@@ -1,12 +1,5 @@
 # 🔐 Active Directory Attack Detection using Microsoft Defender for Endpoint
 
-<p align="left">
-  <img src="https://img.shields.io/badge/Microsoft-Defender%20for%20Endpoint-blue?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Query%20Language-KQL-purple?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Framework-MITRE%20ATT%26CK-orange?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Environment-AWS-green?style=for-the-badge" />
-</p>
-
 ## 📌 Overview
 
 This project demonstrates the simulation, detection and investigation of Active Directory credential attacks in an isolated AWS lab environment.
@@ -17,7 +10,7 @@ Custom KQL detection rules were written and executed to identify suspicious auth
 
 The investigation identified suspicious activity involving the `jsmith` domain account, Kerberos service ticket requests associated with an MSSQL service, and suspicious PowerShell execution.
 
-The findings were classified as a **True Positive**, assigned **Critical** severity and escalated to the Incident Response team.
+The findings were classified as a True Positive, assigned Critical severity and escalated to the Incident Response team.
 
 **SOC Workflow:**
 
@@ -82,11 +75,11 @@ The findings were classified as a **True Positive**, assigned **Critical** sever
 
 ### 1. Password Spraying
 
-**MITRE ATT&CK: T1110.003 – Password Spraying**
+**MITRE ATT&CK:** T1110.003 – Password Spraying
 
 Investigated authentication failures involving multiple domain accounts.
 
-Key investigation points:
+**Key investigation points:**
 
 - Multiple failed authentication attempts.
 - Attempts involving different domain accounts.
@@ -95,15 +88,28 @@ Key investigation points:
 
 A custom KQL detection rule using `DeviceLogonEvents` was written and executed to identify failed logons across multiple accounts.
 
+**Detection Rule Screenshot:**
+
+![Password Spraying Detection Rule](passwordspraying.jpeg)
+
+**Detection Logic:**
+
+- Monitors failed logon events within the last 10 minutes.
+- Counts distinct targeted accounts.
+- Groups activity by device name and remote IP.
+- Identifies at least 3 targeted accounts and 9 or more failed login attempts.
+
 **Result:** Password Spraying activity was detected.
+
+---
 
 ### 2. Brute Force
 
-**MITRE ATT&CK: T1110 – Brute Force**
+**MITRE ATT&CK:** T1110 – Brute Force
 
 Investigated repeated authentication failures targeting the `jsmith` domain account.
 
-Key findings:
+**Key findings:**
 
 - Repeated authentication failures against `jsmith`.
 - Successful authentication following the failed attempts.
@@ -111,15 +117,27 @@ Key findings:
 
 A custom KQL detection rule was written to identify repeated authentication failures followed by successful authentication.
 
+**Detection Rule Screenshot:**
+
+![Brute Force Detection Rule](bruteforce.jpeg)
+
+**Detection Logic:**
+
+- Monitors failed logon events within the last 10 minutes.
+- Groups attempts by device name, remote IP and account name.
+- Identifies 10 or more failed login attempts.
+
 **Result:** Brute Force activity was detected, and the `jsmith` account was identified as compromised in the simulated investigation.
+
+---
 
 ### 3. Kerberoasting
 
-**MITRE ATT&CK: T1558.003 – Kerberoasting**
+**MITRE ATT&CK:** T1558.003 – Kerberoasting
 
 Further investigation identified a suspicious Kerberos service ticket request associated with an MSSQL service.
 
-Key findings:
+**Key findings:**
 
 - A Kerberos service ticket request was identified through network signature evidence.
 - The requested service was associated with the `MSSQLSvc` Service Principal Name (SPN).
@@ -130,13 +148,19 @@ Key findings:
 
 The Kerberoasting detection rule was configured after the observed activity to help detect similar activity in future investigations.
 
+**Detection Rule Screenshot:**
+
+![Kerberoasting Detection Rule](kerberoasting.jpeg)
+
 **Result:** Kerberoasting activity was identified during investigation.
+
+---
 
 ### 4. Suspicious PowerShell Execution
 
 Further investigation identified suspicious PowerShell execution associated with a secondary source IP.
 
-Key findings:
+**Key findings:**
 
 - Suspicious PowerShell activity was observed at approximately `05:02`.
 - Secondary suspicious IP: `192.168.18.241`.
@@ -190,12 +214,14 @@ Further investigation was recommended to determine whether the activity involved
 The investigation followed a structured SOC alert triage workflow.
 
 ### Alert Validation
+
 - Reviewed the generated Defender alerts.
 - Examined suspicious authentication activity.
 - Validated the activity using Advanced Hunting.
 - Correlated relevant events during the investigation.
 
 ### Investigation
+
 - Identified Password Spraying and Brute Force activity.
 - Investigated the `jsmith` domain account.
 - Examined suspicious Kerberos service ticket requests.
@@ -221,23 +247,27 @@ The investigation findings were documented and escalated to the Incident Respons
 The following actions were recommended for the Incident Response team.
 
 ### Account Security
+
 - Reset the password of the affected `jsmith` account.
 - Review and rotate the MSSQL service account password.
 - Enforce MFA where supported.
 - Review account privileges and authentication activity.
 
 ### Network Investigation
+
 - Investigate the source IP associated with the credential attacks.
 - Investigate the secondary IP associated with PowerShell execution.
 - Review possible lateral movement and suspicious network activity.
 
 ### Kerberos Security
+
 - Review service accounts and their associated SPNs.
 - Avoid weak RC4 Kerberos encryption where possible.
 - Prefer AES-128 or AES-256 encryption.
 - Monitor suspicious Kerberos service ticket requests.
 
 ### Monitoring
+
 - Monitor repeated domain authentication failures.
 - Review privileged group membership changes.
 - Monitor suspicious PowerShell execution.
@@ -258,8 +288,8 @@ The repository includes the following supporting documents:
 
 ### Supporting Documents
 
-- [Incident Report](./IncidentReport.pdf)
-- [KQL Queries](./KQL%20Queries.pdf)
+- [Incident Report](IncidentReport.pdf)
+- [KQL Queries](KQL%20Queries.pdf)
 
 ---
 
