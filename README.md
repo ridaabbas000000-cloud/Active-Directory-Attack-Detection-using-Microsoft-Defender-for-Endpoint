@@ -1,100 +1,303 @@
-# Active-Directory-Attack-Detection-using-Microsoft-Defender-for-Endpoint
-![SOC](https://img.shields.io/badge/SOC-Triage-blue)
-![Defender](https://img.shields.io/badge/Microsoft-Defender%20for%20Endpoint-0078D4)
-![KQL](https://img.shields.io/badge/Query%20Language-KQL-purple)
-![AD](https://img.shields.io/badge/Target-Active%20Directory-critical)
-![MITRE](https://img.shields.io/badge/Framework-MITRE%20ATT%26CK-red)
-![Status](https://img.shields.io/badge/Verdict-True%20Positive-brightgreen)
-## Overview
-This project simulates common Active Directory (AD) credential and post-exploitation attacks in an isolated AWS lab and detects them using **Microsoft Defender for Endpoint (MDE)** and **Advanced Hunting (KQL)**. Custom detection rules were authored for each attack technique, alerts were triaged end-to-end, and investigation findings with containment recommendations were documented following standard Tier 1 / Tier 2 SOC analyst workflow.
+# 🔐 Active Directory Attack Detection using Microsoft Defender for Endpoint
+
+<p align="left">
+  <img src="https://img.shields.io/badge/Microsoft-Defender%20for%20Endpoint-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Query%20Language-KQL-purple?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Framework-MITRE%20ATT%26CK-orange?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Environment-AWS-green?style=for-the-badge" />
+</p>
+
+## 📌 Overview
+
+This project demonstrates the simulation, detection and investigation of Active Directory credential attacks in an isolated AWS lab environment.
+
+Microsoft Defender for Endpoint (MDE) and Advanced Hunting were used to investigate Password Spraying, Brute Force and Kerberoasting activity.
+
+Custom KQL detection rules were written and executed to identify suspicious authentication patterns and investigate related endpoint activity.
+
+The investigation identified suspicious activity involving the `jsmith` domain account, Kerberos service ticket requests associated with an MSSQL service, and suspicious PowerShell execution.
+
+The findings were classified as a **True Positive**, assigned **Critical** severity and escalated to the Incident Response team.
 
 **SOC Workflow:**
-`Attack Simulation` ➔ `Custom KQL Detection Rule` ➔ `Alert Triggered` ➔ `Alert Triage` ➔ ` Investigation` ➔ `Findings & Remediation`
+
+`Attack Simulation → KQL Detection → Alert Triggered → Alert Triage → Investigation → Findings & Escalation`
 
 ---
 
+## 🎯 Project Objectives
 
- ## Lab Architecture
-* **Cloud Environment:** Isolated AWS VPC Lab (`CORP.LOCAL` domain)
-* **Endpoints / Attack Host:** `172.31.3.183`
-* **Domain Accounts:** `jsmith`, `bwilliams`, `ajohnson`
-* **Telemetry & Detection:** Microsoft Defender for Endpoint (MDE), Windows Security Event Logs, and KQL-based Advanced Hunting & detection rules
+- Simulate common Active Directory credential attacks.
+- Detect Password Spraying and Brute Force activity.
+- Investigate suspicious authentication patterns.
+- Investigate Kerberos service ticket requests.
+- Identify suspicious PowerShell execution.
+- Write and execute custom KQL detection queries.
+- Investigate endpoint activity using Microsoft Defender Advanced Hunting.
+- Correlate suspicious activity and identify affected accounts.
+- Map observed techniques to MITRE ATT&CK.
+- Document findings and escalation recommendations.
 
+---
+
+## 🏗️ Lab Environment
+
+| Component | Details |
+|---|---|
+| Cloud Environment | AWS |
+| Network | Isolated AWS VPC |
+| Active Directory Domain | `CORP.LOCAL` |
+| Endpoint / Source IP Observed | `172.31.3.183` |
+| Domain Accounts | `jsmith`, `bwilliams`, `ajohnson` |
+| EDR Platform | Microsoft Defender for Endpoint |
+| Investigation Platform | Microsoft Defender Advanced Hunting |
+| Query Language | KQL |
 
 ---
 
-## Attacks Simulated & Detected
+## 🛠️ Tools & Technologies
 
-| Attack Technique | MITRE ATT&CK | Detection Method | Alert Status |
-| :--- | :--- | :--- | :--- |
-| **Password Spraying** | `T1110.003` (Brute Force: Password Spraying) | Custom KQL rule (`DeviceLogonEvents` / failed logons across multiple accounts) | ✅ Fired |
-| **Brute Force** | `T1110` (Brute Force) | Custom KQL rule (High-volume authentication failures against `jsmith` followed by success) | ✅ Fired |
-| **Kerberoasting** | `T1558.003` (Steal or Forge Kerberos Tickets: Kerberoasting) | Network signature + Event ID `4769` (`RC4` encryption request for `mysql_svc` SPN) | ✅ Confirmed |
+| Category | Tool / Technology | Purpose |
+|---|---|---|
+| EDR | Microsoft Defender for Endpoint | Endpoint monitoring and threat investigation |
+| Advanced Hunting | Microsoft Defender Advanced Hunting | Investigating suspicious endpoint and authentication activity |
+| Query Language | KQL | Writing and executing detection queries |
+| Identity Environment | Active Directory | Domain account and authentication attack investigation |
+| Cloud Infrastructure | AWS | Hosting the isolated lab environment |
+| Attack Framework | MITRE ATT&CK | Mapping investigated attack techniques |
 
 ---
-## Alert Triggered
-<img width="1747" height="545" alt="alert" src="https://github.com/user-attachments/assets/884646e3-e7ba-465b-9a2f-941af6211b4f" />
 
-## Detection Rules
+## 🚨 Attacks Simulated & Detected
 
-<table>
-  <tr>
-    <td align="center"><b>A. Password Spraying</b></td>
-    <td align="center"><b>B. Brute Force</b></td>
-  </tr>
-  <tr>
-    <td><img width="420" alt="Password Spraying Rule Query" src="https://github.com/user-attachments/assets/200988bb-1b38-48b9-a6af-034e5c654e82" /></td>
-    <td><img width="420" alt="Brute Force Rule Query" src="https://github.com/user-attachments/assets/f476fb1e-a96d-4d05-b77e-51d28c309510" /></td>
-  </tr>
-</table>
+| Attack Technique | MITRE ATT&CK ID | Detection / Investigation Method | Result |
+|---|---|---|---|
+| Password Spraying | T1110.003 | Custom KQL rule using `DeviceLogonEvents` to identify failed logons across multiple accounts | Detection rule fired |
+| Brute Force | T1110 | Custom KQL rule identifying repeated authentication failures against `jsmith` followed by successful authentication | Detection rule fired |
+| Kerberoasting | T1558.003 | Kerberos service ticket investigation, including network signature evidence and Event ID `4769` | Activity identified; detection rule configured afterwards for future detection |
 
-<br>
-
-**C. Kerberoasting** *(Detection rule configured after Kerberoasting to catch future activity and help prevent attacks.)*
-
-<img width="420" alt="Kerberoasting Rule Query" src="https://github.com/user-attachments/assets/126603c6-3f36-44dd-9877-7021d2d3270b" />
-
-## Alert Triage & Investigation Summary
-
-* **Understand the Alert:** Identified alerts for **Brute Force** and **Password Spraying** activity.
-* **Legitimate vs. Malicious Validation:** Investigated the activity and confirmed it was **malicious** (not legitimate).
-* **Investigation Findings:** Found that the **`jsmith`** account was compromised following brute force and password spraying. Also observed **Kerberoasting** (using the pre-built Kerberoasting rule/detection after adding the rule) and **PowerShell** execution.
-* **Verdict:** **True Positive**
-* **Severity:** **Critical**
-* **Disposition (Close vs. Escalate):** **Escalated to Incident Response** (not closed).
-  
-### Investigation Findings
-1. **Initial Access via Credential Attacks (`172.31.3.183`):**
-   * Host `172.31.3.183` initiated a **Password Spraying** (`T1110.003`) campaign across domain users before focusing a **Brute Force** (`T1110`) attack against the `jsmith` account, eventually resulting in a valid logon at `04:42`.
-2. *After password spraying from the same source IP, a **Kerberos service ticket request** was detected via a **network signature**. Inspecting the contents identified the **SQL Server service (`MSSQLSvc`)** associated with the requested service at `5:03`.
-   * Because the same IP that carried out password spraying also made the service ticket request for the SQL service account—even for a single service account—this indicates **Kerberoasting** (`T1558.003`) activity following password spraying.
-3. **Suspicious PowerShell Execution :**
-   * Post-compromise **PowerShell** activity was observed originating from a secondary source IP at `5:02`
-
-### Indicators of Compromise (IOCs)
-* **Source Attacker IP:** `172.31.3.183`
-* **Compromised User Account:** `jsmith`
-* **Targeted Service Account (SPN):** `MSSQLSvc`
-* **Secondary Suspicious IP:** `192.168.18.241`
 ---
 
-## Remediation & SOC Recommendations
+## 🔍 Detection & Investigation
 
-* **Credential Reset & MFA Enforcement:** Immediately reset the password for **`jsmith`** (and rotate the password for **`MSSQLSv
-* c`** and enforce **Multi-Factor Authentication (MFA)** on `jsmith`.and isolate jsmith s device
-* **Network Containment:** Block the confirmed attacker IP **`172.31.3.183`** 
-* **Further Investigation (PowerShell Source IP):** Investigate the secondary IP associated with **PowerShell** execution to identify lateral movement, payload downloads, or command-and-control (C2) communication.
-* **Privileged Group Monitoring:** Audit and continuously monitor **local and domain privileged group changes** to verify whether **`jsmith`** achieved privilege escalation.
-* **Enforce Strong Kerberos Encryption:** Disable weak **RC4 (`0x17`)** encryption for Kerberos service tickets and enforce **AES-128 / AES-256** encryption across the domain to mitigate Kerberoasting attacks.
+### 1. Password Spraying
+
+**MITRE ATT&CK: T1110.003 – Password Spraying**
+
+Investigated authentication failures involving multiple domain accounts.
+
+Key investigation points:
+
+- Multiple failed authentication attempts.
+- Attempts involving different domain accounts.
+- Source IP correlation.
+- Suspicious authentication patterns.
+
+A custom KQL detection rule using `DeviceLogonEvents` was written and executed to identify failed logons across multiple accounts.
+
+**Result:** Password Spraying activity was detected.
+
+### 2. Brute Force
+
+**MITRE ATT&CK: T1110 – Brute Force**
+
+Investigated repeated authentication failures targeting the `jsmith` domain account.
+
+Key findings:
+
+- Repeated authentication failures against `jsmith`.
+- Successful authentication following the failed attempts.
+- A valid logon was identified at approximately `04:42`.
+
+A custom KQL detection rule was written to identify repeated authentication failures followed by successful authentication.
+
+**Result:** Brute Force activity was detected, and the `jsmith` account was identified as compromised in the simulated investigation.
+
+### 3. Kerberoasting
+
+**MITRE ATT&CK: T1558.003 – Kerberoasting**
+
+Further investigation identified a suspicious Kerberos service ticket request associated with an MSSQL service.
+
+Key findings:
+
+- A Kerberos service ticket request was identified through network signature evidence.
+- The requested service was associated with the `MSSQLSvc` Service Principal Name (SPN).
+- Event ID `4769` was examined as supporting investigation evidence.
+- RC4 encryption type (`0x17`) was identified.
+- The service ticket activity was observed at approximately `05:03`.
+- The request originated from the same source IP associated with the earlier Password Spraying activity.
+
+The Kerberoasting detection rule was configured after the observed activity to help detect similar activity in future investigations.
+
+**Result:** Kerberoasting activity was identified during investigation.
+
+### 4. Suspicious PowerShell Execution
+
+Further investigation identified suspicious PowerShell execution associated with a secondary source IP.
+
+Key findings:
+
+- Suspicious PowerShell activity was observed at approximately `05:02`.
+- Secondary suspicious IP: `192.168.18.241`.
+- The activity was investigated as possible post-compromise behaviour.
+
+Further investigation was recommended to determine whether the activity involved lateral movement, payload downloads or command-and-control communication.
+
 ---
 
-## Repository Structure
+## 📊 Investigation Timeline
 
-* [IncidentReport.pdf](IncidentReport.pdf) — Triage findings, verdict, IOCs, and remediation notes
-* [KQL Queries.pdf](KQL%20Queries.pdf) — Custom KQL hunting queries, objectives, and investigation findings
-* [README.md](README.md) — Project overview, workflow, detection rules, and summary
+| Approximate Time | Observed Activity |
+|---|---|
+| Before 04:42 | Password Spraying and Brute Force activity |
+| 04:42 | Successful authentication involving `jsmith` |
+| 05:02 | Suspicious PowerShell execution associated with a secondary source IP |
+| 05:03 | Kerberos service ticket request associated with `MSSQLSvc` |
 
-## 👤 Author
+*Times are reproduced from the lab investigation notes.*
+
+---
+
+## 🔎 Indicators of Compromise (IOCs)
+
+| Indicator | Value |
+|---|---|
+| Source IP observed | `172.31.3.183` |
+| Compromised Account | `jsmith` |
+| Targeted Service SPN | `MSSQLSvc` |
+| Secondary Suspicious IP | `192.168.18.241` |
+| Kerberos Event ID Investigated | `4769` |
+| Encryption Type | RC4 (`0x17`) |
+
+**Note:** Both IP addresses are private network addresses observed in the lab environment. They are not external public attacker IPs.
+
+---
+
+## 🗺️ MITRE ATT&CK Mapping
+
+| Tactic | Technique | ID | Investigation Context |
+|---|---|---|---|
+| Credential Access | Password Spraying | T1110.003 | Authentication attempts across multiple domain accounts |
+| Credential Access | Brute Force | T1110 | Repeated authentication failures targeting `jsmith` |
+| Credential Access | Kerberoasting | T1558.003 | Suspicious Kerberos service ticket request involving `MSSQLSvc` |
+| Execution | PowerShell | T1059.001 | Suspicious PowerShell execution investigated during the attack investigation |
+
+---
+
+## 🚨 Alert Triage & Incident Classification
+
+The investigation followed a structured SOC alert triage workflow.
+
+### Alert Validation
+- Reviewed the generated Defender alerts.
+- Examined suspicious authentication activity.
+- Validated the activity using Advanced Hunting.
+- Correlated relevant events during the investigation.
+
+### Investigation
+- Identified Password Spraying and Brute Force activity.
+- Investigated the `jsmith` domain account.
+- Examined suspicious Kerberos service ticket requests.
+- Investigated suspicious PowerShell execution.
+- Documented relevant findings and indicators.
+
+### Final Verdict
+
+| Field | Result |
+|---|---|
+| Classification | True Positive |
+| Severity | Critical |
+| Account Investigated | `jsmith` |
+| Incident Type | Active Directory Credential Attacks |
+| Disposition | Escalated to Incident Response |
+
+The investigation findings were documented and escalated to the Incident Response team for further investigation and remediation.
+
+---
+
+## 🛡️ Remediation Recommendations
+
+The following actions were recommended for the Incident Response team.
+
+### Account Security
+- Reset the password of the affected `jsmith` account.
+- Review and rotate the MSSQL service account password.
+- Enforce MFA where supported.
+- Review account privileges and authentication activity.
+
+### Network Investigation
+- Investigate the source IP associated with the credential attacks.
+- Investigate the secondary IP associated with PowerShell execution.
+- Review possible lateral movement and suspicious network activity.
+
+### Kerberos Security
+- Review service accounts and their associated SPNs.
+- Avoid weak RC4 Kerberos encryption where possible.
+- Prefer AES-128 or AES-256 encryption.
+- Monitor suspicious Kerberos service ticket requests.
+
+### Monitoring
+- Monitor repeated domain authentication failures.
+- Review privileged group membership changes.
+- Monitor suspicious PowerShell execution.
+- Continue hunting for related attack activity.
+
+**Note:** These are recommendations documented for the Incident Response team. This project demonstrates detection, investigation, classification and escalation. Production containment and remediation actions were not performed as part of this project.
+
+---
+
+## 📄 Project Documentation
+
+The repository includes the following supporting documents:
+
+| Document | Description |
+|---|---|
+| `IncidentReport.pdf` | Incident investigation findings, alert classification, IOCs and remediation recommendations |
+| `KQL Queries.pdf` | Custom KQL detection and investigation queries |
+
+### Supporting Documents
+
+- [Incident Report](./IncidentReport.pdf)
+- [KQL Queries](./KQL%20Queries.pdf)
+
+---
+
+## 📚 Key Learnings
+
+- Active Directory attack investigation.
+- Password Spraying detection.
+- Brute Force detection.
+- Kerberoasting investigation.
+- Kerberos service ticket analysis.
+- Event ID 4769 investigation.
+- RC4 encryption analysis.
+- Service Principal Name (SPN) investigation.
+- Microsoft Defender Advanced Hunting.
+- KQL detection query development.
+- Endpoint security monitoring.
+- MITRE ATT&CK mapping.
+- SOC alert triage and incident classification.
+- Incident documentation and escalation.
+
+---
+
+## ⚠️ Disclaimer
+
+This is an educational cybersecurity lab project.
+
+Attack simulations and investigations were conducted in an isolated AWS lab environment. Domain accounts, endpoints, authentication activity and attack scenarios belong to the simulated environment.
+
+The project demonstrates security detection, investigation, alert classification and escalation using Microsoft Defender for Endpoint and KQL.
+
+Remediation actions are documented as recommendations and were not performed in a production environment.
+
+---
+
+## 👩‍💻 Author
 
 **Rida Abbas**
-* **GitHub:** (https://github.com/ridaabbas000000-cloud)
+
+Aspiring SOC Analyst | Cybersecurity
+
+[GitHub Profile](https://github.com/ridaabbas000000-cloud)
